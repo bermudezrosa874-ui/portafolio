@@ -42,7 +42,7 @@ function Rendered({ text }: { text: string }) {
   )
 }
 
-function RefForm({ initial, nextPosition, onClose }: { initial: Row | null; nextPosition: number; onClose: () => void }) {
+function RefForm({ initial, nextPosition, onClose, collaboratorMode = false }: { initial: Row | null; nextPosition: number; onClose: () => void; collaboratorMode?: boolean }) {
   const refresh = useRefresh()
   const { busy, run } = useAction()
   const [mode, setMode] = useState<'guiada' | 'manual'>(initial ? 'manual' : 'guiada')
@@ -73,7 +73,7 @@ function RefForm({ initial, nextPosition, onClose }: { initial: Row | null; next
       url: url.trim() || null,
       authors: authors.trim() || null,
       year: year.trim() || null,
-      published,
+      published: collaboratorMode ? true : published,
     }
     const ok = await run(initial ? 'Referencia actualizada.' : 'Referencia agregada.', async () => {
       if (initial) await updateRow('bibliography_refs', initial.id, payload)
@@ -135,7 +135,7 @@ function RefForm({ initial, nextPosition, onClose }: { initial: Row | null; next
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-4">
-        <Toggle checked={published} onChange={setPublished} />
+        {!collaboratorMode && <Toggle checked={published} onChange={setPublished} />}
         <Button loading={busy} onClick={save}>
           {initial ? 'Guardar cambios' : 'Agregar referencia'}
         </Button>
@@ -147,12 +147,13 @@ function RefForm({ initial, nextPosition, onClose }: { initial: Row | null; next
   )
 }
 
-export default function ReferencesTab() {
+export default function ReferencesTab({ collaboratorMode = false }: { collaboratorMode?: boolean }) {
   const { data: rows = [], isLoading } = useAdminRows<Row>('bibliography_refs', [['created_at', true]])
   const confirm = useConfirm()
   const refresh = useRefresh()
   const { busy, run } = useAction()
   const [editing, setEditing] = useState<Row | 'new' | null>(null)
+  const canManage = !collaboratorMode
   const sorted = useMemo(() => [...rows].sort((a, b) => compareApa(a.apa_text, b.apa_text)), [rows])
 
   const remove = async (r: Row) => {
@@ -178,7 +179,7 @@ export default function ReferencesTab() {
           <Plus size={16} aria-hidden /> Agregar referencia
         </Button>
       )}
-      {editing !== null && <RefForm key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? null : editing} nextPosition={rows.length + 1} onClose={() => setEditing(null)} />}
+      {editing !== null && <RefForm key={editing === 'new' ? 'new' : editing.id} initial={editing === 'new' ? null : editing} nextPosition={rows.length + 1} onClose={() => setEditing(null)} collaboratorMode={collaboratorMode} />}
 
       {isLoading && <p className="text-[var(--text-muted)]">Cargando…</p>}
       {!isLoading && rows.length === 0 && <Notice>Aún no hay referencias.</Notice>}
@@ -194,14 +195,14 @@ export default function ReferencesTab() {
                 {REF_KIND_LABEL[r.kind as RefKind] ?? r.kind} · <span className={r.published ? 'text-emerald-500' : 'text-[#f5b942]'}>{r.published ? 'Publicada' : 'Borrador'}</span>
               </p>
             </div>
-            <div className="flex gap-2">
+            {canManage && <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setEditing(r)} aria-label="Editar esta referencia">
                 <Pencil size={15} aria-hidden /> Editar
               </Button>
               <Button variant="danger" disabled={busy} onClick={() => remove(r)} aria-label="Eliminar esta referencia">
                 <Trash2 size={15} aria-hidden />
               </Button>
-            </div>
+            </div>}
           </li>
         ))}
       </ul>

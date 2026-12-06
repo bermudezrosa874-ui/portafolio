@@ -66,6 +66,7 @@ desde el panel. (Además, la base rechaza cualquier registro con un correo no au
 |---|---|---|---|
 | Ver lo publicado del portafolio | ✅ solo lectura | ✅ | ✅ |
 | Subir aportes, documentos, recursos, videos y línea de tiempo | ❌ | ✅ (cada espacio, una sola vez) | ✅ |
+| Agregar referencias bibliográficas publicadas | ❌ | ✅ | ✅ |
 | Editar o eliminar lo que subió | — | ✅ solo lo suyo | ✅ todo |
 | Escribir reflexiones | ❌ | ✅ solo las suyas | ✅ las de todos |
 | Publicar u ocultar aportes, crear y eliminar cuentas, reabrir fases | ❌ | ❌ | ✅ |
@@ -86,7 +87,7 @@ Se entra con **Iniciar sesión** (al final del menú lateral del portafolio). El
 estado y fase; botón **Publicar**) · Colaboradores (roles, crear y eliminar cuentas) · Datos generales · Fases y entregas ·
 Línea de tiempo y recursos · Videos · Galería · Bitácora · Equipo · Referencias · Mi cuenta.
 
-**Colaboradores:** Inicio · Fases y entregas · Mis fases · Línea de tiempo y recursos · Entrevistas · Mis aportes · Subir recurso ·
+**Colaboradores:** Inicio · Fases y entregas · Mis fases · Línea de tiempo y recursos · Entrevistas · Referencias · Mis aportes · Subir recurso ·
 Mi perfil.
 
 ## 6. Reglas del contenido por fase

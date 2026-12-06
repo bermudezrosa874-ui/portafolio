@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { BookOpenCheck, CheckCircle2, ClipboardList, Clapperboard, Puzzle, FolderHeart, Hourglass, Layers, PencilLine, Home, KeyRound, LogOut, PlusCircle, UserRound, Globe } from 'lucide-react'
+import { BookOpenCheck, CheckCircle2, ClipboardList, Clapperboard, Puzzle, FolderHeart, Hourglass, Layers, PencilLine, Home, KeyRound, LogOut, PlusCircle, UserRound, Globe, FileText } from 'lucide-react'
 import { Avatar } from '../../components/Avatar'
 import { EmptyState } from '../../components/EmptyState'
 import { Button, Card, Notice } from '../../components/ui/forms'
@@ -19,8 +19,9 @@ import { ROLE_LABEL, type Contribution } from './model'
 const GalleryTab = lazy(() => import('../admin/tabs/GalleryTab'))
 const ResourcesTab = lazy(() => import('../admin/tabs/ResourcesTab'))
 const VideosTab = lazy(() => import('../admin/tabs/VideosTab'))
+const ReferencesTab = lazy(() => import('../admin/tabs/ReferencesTab'))
 
-type View = 'inicio' | 'entregas' | 'fases' | 'recursos' | 'entrevistas' | 'aportes' | 'subir' | 'perfil'
+type View = 'inicio' | 'entregas' | 'fases' | 'recursos' | 'entrevistas' | 'referencias' | 'aportes' | 'subir' | 'perfil'
 
 const STAT_TONES = [
   'from-emerald-400/25 to-sky-400/20',
@@ -59,6 +60,7 @@ export default function CollaboratorHome() {
     { id: 'fases', label: 'Mis fases', icon: Layers, active: !editing && view === 'fases', onSelect: () => go('fases') },
     { id: 'recursos', label: 'Línea de tiempo y recursos', icon: Puzzle, active: !editing && view === 'recursos', onSelect: () => go('recursos') },
     { id: 'entrevistas', label: 'Entrevistas', icon: Clapperboard, active: !editing && view === 'entrevistas', onSelect: () => go('entrevistas') },
+    { id: 'referencias', label: 'Referencias', icon: FileText, active: !editing && view === 'referencias', onSelect: () => go('referencias') },
     { id: 'aportes', label: 'Mis aportes', icon: FolderHeart, active: !editing && view === 'aportes', onSelect: () => go('aportes') },
     { id: 'subir', label: 'Subir recurso', icon: PlusCircle, active: !editing && view === 'subir', onSelect: () => go('subir') },
     { id: 'perfil', label: 'Mi perfil', icon: UserRound, active: !editing && view === 'perfil', onSelect: () => go('perfil') },
@@ -141,6 +143,10 @@ export default function CollaboratorHome() {
         ) : view === 'entrevistas' ? (
           <Suspense fallback={<p className="text-[var(--text-muted)]">Cargando…</p>}>
             <VideosTab ownerId={userId} />
+          </Suspense>
+        ) : view === 'referencias' ? (
+          <Suspense fallback={<p className="text-[var(--text-muted)]">Cargando…</p>}>
+            <ReferencesTab collaboratorMode />
           </Suspense>
         ) : view === 'aportes' ? (
           <section aria-labelledby="mis-aportes" className="space-y-3">
