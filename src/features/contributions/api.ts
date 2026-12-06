@@ -3,7 +3,7 @@
 import { useCallback, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
-import { publicUrl, removeObject, uploadWithProgress } from '../../lib/upload'
+import { publicUrl, removeObject, uploadWithProgress, type Bucket } from '../../lib/upload'
 import type { ActivityEntry, AppNotification, AppRole, Contribution, ContributionCategory, ContributionKind, ContributionStatus, ValidatedContribution } from './model'
 
 type Ok = Extract<ValidatedContribution, { ok: true }>
@@ -210,9 +210,48 @@ export async function createAccount(memberId: string, email: string, password: s
   if (error) throw error
 }
 
-/** Elimina una cuenta: libera su cupo y retira la autorización de su correo. Sus aportes se conservan. */
+/** Elimina una cuenta: libera su cupo y retira la autorización de su correo. Se eliminan sus datos y archivos relacionados. */
+async function removeFiles(bucket: Bucket, paths: (string | null | undefined)[]) {
+  const unique = [...new Set(paths.filter((path): path is string => !!path))]
+  if (!unique.length) return
+  const { error } = await supabase.storage.from(bucket).remove(unique)
+  if (error) throw error
+}
+
+async function removeMemberFiles(userId: string | null, memberId: string | null) {
+  const { data, error } = await supabase.rpc('admin_list_member_storage', {
+    p_user_id: userId,
+    p_member_id: memberId,
+  })
+  if (error) throw error
+
+  const buckets: Bucket[] = ['members', 'contributions', 'covers', 'deliverables', 'evidences']
+  await Promise.all(
+    buckets.map((bucket) => removeFiles(bucket, (data ?? []).filter((file) => file.bucket_id === bucket).map((file) => file.object_name))),
+  )
+}
+
 export async function deleteAccount(userId: string): Promise<void> {
+  await removeMemberFiles(userId, null)
   const { error } = await supabase.rpc('admin_delete_account', { p_user_id: userId })
+  if (error) throw error
+}
+
+export async function deleteMember(memberId: string): Promise<void> {
+  const { data: member, error: memberError } = await supabase
+    .from('members')
+    .select('user_id')
+    .eq('id', memberId)
+    .single()
+  if (memberError) throw memberError
+
+  if (member.user_id) {
+    await deleteAccount(member.user_id)
+    return
+  }
+
+  await removeMemberFiles(null, memberId)
+  const { error } = await supabase.rpc('admin_delete_member', { p_member_id: memberId })
   if (error) throw error
 }
 

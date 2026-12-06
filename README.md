@@ -79,6 +79,8 @@ desde el panel. (Además, la base rechaza cualquier registro con un correo no au
   olvida, la administradora elimina su cuenta (sección «Cuentas») y la crea de nuevo.
 - La sesión se cierra sola tras **1 hora** sin actividad.
 
+En **Equipo** y **Colaboradores**, **Eliminar todo** borra la cuenta y la ficha, el contenido y los archivos asociados. Las evidencias compartidas se conservan sin la atribución al integrante.
+
 ## 5. Usar el panel (`/admin`)
 
 Se entra con **Iniciar sesión** (al final del menú lateral del portafolio). El menú lateral cambia según el rol.

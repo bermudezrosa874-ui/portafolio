@@ -152,6 +152,7 @@ export type ReferenceKind = 'libro' | 'articulo' | 'web' | 'imagen' | 'video' | 
 
 export interface BibliographyRef {
   id: string
+  created_by?: string | null
   apa_text: string
   kind: ReferenceKind
   url: string | null

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2, UserCheck } from 'lucide-react'
 import { z } from '../../../lib/zod'
 import { Avatar } from '../../../components/Avatar'
@@ -9,6 +10,7 @@ import { useConfirm } from '../../../components/ui/Confirm'
 import { validateImage } from '../../../lib/fileValidation'
 import { processSingle } from '../../../lib/image'
 import { deleteRow, dropFile, insertRow, persistOrder, updateRow, uploadImage, useAction, useAdminRows, useRefresh } from '../adminData'
+import { deleteMember, useProfiles } from '../../contributions/api'
 import type { Member } from '../../../types'
 
 interface MemberEmail {
@@ -200,9 +202,29 @@ function EmailsSection({ members }: { members: Member[] }) {
 
 export default function TeamTab() {
   const { data: members = [], isLoading } = useAdminRows<Member>('members')
+  const { data: profiles = [], isLoading: profilesLoading } = useProfiles()
   const refresh = useRefresh()
   const { run } = useAction()
+  const confirm = useConfirm()
+  const qc = useQueryClient()
   const [editing, setEditing] = useState<Member | null>(null)
+
+  const removeMember = async (member: Member) => {
+    const isAdmin = profiles.some((profile) => profile.user_id === member.user_id && profile.role === 'admin')
+    if (isAdmin) return
+    const ok = await confirm({
+      title: 'Eliminar ficha y todos sus datos',
+      message: `Se eliminarán permanentemente la ficha de ${member.name}, su cuenta si tiene una, sus reflexiones, aportes, recursos, evidencias propias, referencias agregadas y archivos. También se quitará su nombre de las evidencias compartidas. Esta acción no se puede deshacer.`,
+      confirmLabel: 'Eliminar todo',
+      danger: true,
+    })
+    if (!ok) return
+    await run('Ficha y datos eliminados.', async () => {
+      await deleteMember(member.id)
+      await Promise.all([refresh('members'), refresh('member_emails'), qc.invalidateQueries()])
+      return true
+    })
+  }
 
   return (
     <div className="space-y-8">
@@ -232,6 +254,11 @@ export default function TeamTab() {
             <Button variant="secondary" onClick={() => setEditing(m)} aria-label={`Editar ${m.name}`}>
               <Pencil size={15} aria-hidden /> Editar
             </Button>
+            {profilesLoading || !profiles.some((profile) => profile.user_id === m.user_id && profile.role === 'admin') ? (
+              <Button variant="danger" disabled={profilesLoading} onClick={() => void removeMember(m)} aria-label={`Eliminar ficha de ${m.name}`}>
+                <Trash2 size={15} aria-hidden /> Eliminar todo
+              </Button>
+            ) : null}
           </div>
         )}
       />

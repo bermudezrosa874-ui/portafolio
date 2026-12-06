@@ -81,8 +81,8 @@ export default function CollaboratorsTab() {
   const remove = async (userId: string, email: string) => {
     const yes = await confirm({
       title: 'Eliminar cuenta',
-      message: `¿Eliminar la cuenta de ${email}? Dejará de poder entrar, su correo ya no estará autorizado y se libera un cupo. Sus aportes se conservan con su nombre. Esto no se puede deshacer.`,
-      confirmLabel: 'Sí, eliminar',
+      message: `Se eliminarán permanentemente la cuenta de ${email}, su ficha, reflexiones, aportes, recursos, evidencias propias, referencias agregadas y archivos. También se quitará su nombre de las evidencias compartidas. Se libera un cupo. Esta acción no se puede deshacer.`,
+      confirmLabel: 'Eliminar todo',
       danger: true,
     })
     if (!yes) return
